@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030405">
+  <meta name="description" content="Гран-при Италии 2027 в Монце. Пролетите над трассой, изучите болиды, выберите трибуну и соберите свой демобилет.">
+  <title>MONZA 2027 — Гран-при Италии</title>
+  <link rel="icon" href="assets/f1.svg">
+  <link rel="preload" href="assets/monza.webp" as="image" media="(min-aspect-ratio:361/500)">
+  <link rel="preload" href="assets/monza-portrait.webp" as="image" media="(max-aspect-ratio:36/50)">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/marks.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="booking.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m4 8 8 8 8-8"/></symbol>
+      <symbol id="track" viewBox="0 0 588 353">
+        <path id="line" d="M375 313 212 297Q206 296 206 290L206 285Q206 282 200 283C118 299 63 282 53 212L44 106Q44 101 38 99L34 97Q31 96 30 88L12 33Q7 11 34 10L78 7Q94 5 103 20L149 105L255 223Q261 230 269 228C285 225 298 229 304 239Q308 246 319 247L553 272Q581 275 576 296C570 320 543 326 508 325L375 313Z"/>
+      </symbol>
+      <symbol id="monza" viewBox="0 0 1245 218" preserveAspectRatio="none">
+        <g transform="translate(46 1) skewX(-12)" fill-rule="evenodd">
+          <path d="M0 216V0H91L137 104L183 0H271V216H202V94L153 202H118L69 94V216Z"/>
+          <path d="M288 65Q288 0 356 0H456Q524 0 524 65V151Q524 216 456 216H356Q288 216 288 151ZM362 78V138Q362 156 380 156H431Q450 156 450 138V78Q450 60 431 60H380Q362 60 362 78Z"/>
+          <path d="M541 216V0H620L707 111V0H777V216H699L611 105V216Z"/>
+          <path d="M794 0H992V52L888 158H952L929 216H791V164L897 58H794Z"/>
+          <path d="M923 216 1006 0H1091L1176 216H1098L1086 180H1008L996 216ZM1025 127H1069L1047 61Z" transform="translate(22)"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <header id="header">
+    <a class="brand" href="#home" aria-label="F1 Monza"><img src="assets/f1.svg" alt="F1"></a>
+    <nav id="nav" aria-label="Навигация">
+      <a href="#home" data-t="home" aria-current="page">Главная</a>
+      <a href="#circuit" data-t="circuit">Трасса</a>
+      <a href="#teams" data-t="teams">Команды</a>
+      <a href="#weekend" data-t="schedule">Расписание</a>
+    </nav>
+    <div class="tools">
+      <button id="sound" aria-pressed="false" aria-label="Включить звук"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+      <button id="lang" aria-label="Switch to English"><span>RU</span><svg class="icon"><use href="#down"/></svg></button>
+      <div id="languages" hidden><button data-l="ru" lang="ru">Русский</button><button data-l="en" lang="en">English</button></div>
+      <button class="buy cta"><span data-t="buy">Купить билеты</span><svg class="icon"><use href="#arrow"/></svg></button>
+      <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Меню"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="space" id="home"></div><div class="space" id="circuit"></div><div class="space" id="teams"></div><div class="space" id="weekend"></div>
+    <div id="screen">
+      <div id="world" aria-hidden="true"><div class="fallback"></div><canvas id="scene"></canvas><div class="shade"></div></div>
+      <section id="poster" aria-labelledby="headline">
+        <div class="photo"></div>
+        <div class="hero-meta label"><i class="flag"></i><span data-t="gp">Гран-при Италии</span><i class="slash"></i><time data-t="date">03 – 05 сентября 2027</time></div>
+        <h1 id="headline" aria-label="Monza">
+          <svg viewBox="0 0 1245 218" preserveAspectRatio="none" aria-hidden="true"><use href="#monza"/></svg>
+        </h1>
+        <div class="photo foreground"></div>
+        <canvas id="sparks" aria-hidden="true"></canvas>
+        <div class="hero-bottom">
+          <div class="countdown">
+            <div class="eyebrow"><i class="status"></i><span id="until" data-t="until">До старта гонки</span></div>
+            <div id="timer" role="timer">
+              <div><b>000</b><span data-t="days">Дней</span></div><i></i>
+              <div><b>00</b><span data-t="hours">Часов</span></div><i></i>
+              <div><b>00</b><span data-t="minutes">Минут</span></div><i></i>
+              <div><b>00</b><span data-t="seconds">Секунд</span></div>
+            </div>
+          </div>
+          <a class="mini-track" href="#circuit">
+            <svg viewBox="-8 -10 603 358"><use href="#track"/><circle r="19"><animateMotion dur="10s" repeatCount="indefinite"><mpath href="#line"/></animateMotion></circle></svg>
+            <div><strong>Autodromo Nazionale Monza</strong><span data-t="place">Монца, Италия</span></div>
+          </a>
+        </div>
+      </section>
+      <div id="cut" aria-hidden="true"></div>
+      <div id="speed" aria-hidden="true"><b>315</b><span data-t="kmh">км/ч</span><i></i></div>
+      <section class="chapter" id="circuit-info" aria-labelledby="circuit-title" inert>
+        <div class="copy">
+          <div class="kicker label" data-t="temple">Храм скорости</div>
+          <h2 id="circuit-title" data-t="circuitTitle">Трасса</h2>
+          <div class="stats">
+            <div><b>5.793</b><span data-t="length"></span></div>
+            <div><b>53</b><span data-t="laps"></span></div>
+            <div><b>306.72</b><span data-t="distance"></span></div>
+          </div>
+          <div id="course">
+            <svg viewBox="-20 -25 635 385" aria-hidden="true"><use href="#track"/><use href="#track" id="sector"/></svg>
+            <button data-sector="0">01</button><button data-sector="1">02</button><button data-sector="2">03</button>
+          </div>
+          <div class="bend"><h3 id="corner"></h3><div class="arrows"><button data-turn="-1"></button><button data-turn="1"></button></div></div>
+          <p id="sector-desc"></p>
+        </div>
+      </section>
+      <section class="chapter" id="teams-info" aria-labelledby="team-name" inert>
+        <div class="copy">
+          <div class="kicker label" data-t="grid"></div>
+          <div class="team-title"><h2 id="team-name"></h2><div class="arrows"><button data-team="-1"></button><button data-team="1"></button></div></div>
+          <div class="swatches"></div>
+          <dl id="spec"></dl>
+          <div class="inspect"><button id="orbit"><svg viewBox="0 0 32 25" class="icon"><path d="M9 10C-2 12 0 19 12 19h8m-4-4 4 4-4 4M23 16C34 13 32 7 20 7h-8m4-4-4 4 4 4"/></svg><span data-t="inspect"></span></button></div>
+        </div>
+      </section>
+      <section class="chapter" id="weekend-info" aria-labelledby="race-title" inert>
+        <div class="copy">
+          <div class="kicker label" data-t="date"></div>
+          <h2 id="race-title" data-t="schedule"></h2>
+          <div class="time-controls"><button data-zone="track" data-t="trackTime"></button><button data-zone="local" data-t="localTime"></button></div>
+          <div id="sessions"></div>
+          <button class="buy cta"><span data-t="buy"></span><svg class="icon"><use href="#arrow"/></svg></button>
+        </div>
+        <footer><span data-t="credit"></span><button id="sources" data-t="sources"></button><a href="#home"><span data-t="top"></span> ↑</a></footer>
+      </section>
+      <a class="scroll" href="#circuit"><span data-t="scroll">Листайте вниз</span><div><i></i><i></i></div></a>
+      <div id="viewer" hidden>
+        <button id="close-view" class="round"><svg class="icon"><use href="#cross"/></svg></button>
+        <div><div class="label" id="view-name"></div><p data-t="drag"></p></div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <button class="round" id="close"><svg class="icon"><use href="#cross"/></svg></button>
+    <div id="dialog-body"></div>
+  </dialog>
+  <audio id="audio" preload="none" src="assets/monza.mp3" loop></audio>
+</body>
+</html>
