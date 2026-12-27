@@ -69,7 +69,7 @@ function createDrive(canvas,viewer){
     const gl=renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');
     lowPower=e&&/SwiftShader|llvmpipe/i.test(gl.getParameter(e.UNMASKED_RENDERER_WEBGL));
   }catch{}
-  const {car,wheels,livery}=makeCar(T,lowPower);
+  let {car,wheels,livery}=makeCar(T,lowPower), wheelRadius=.357;
   scene.add(car);
   // Long overhead softboxes and narrow highlights reflected in the clear coat.
   if(!lowPower){
@@ -207,6 +207,44 @@ function createDrive(canvas,viewer){
   }
   let target=0,current=0,v=0,ticking=0,visible=false,last=0,motion=0,active=false;
   let az=-.53,el=.25,pointer=null,w=1,h=1,mobile=false,paintID=-1;
+  // Keep the procedural car interactive while the detailed asset streams in.
+  if(location.protocol!=='file:' && typeof loadF27==='function'){
+    loadF27(T).then(model=>{
+      if(renderer.getContext().isContextLost())return;
+      model.livery(Math.max(0,paintID));
+      if(lowPower)useCompactLighting(model.car,T);
+      scene.remove(car);
+      const resources=new Set();
+      car.traverse(o=>{
+        if(!o.isMesh)return;
+        resources.add(o.geometry);
+        resources.add(o.material);
+        const tex=o.material.map||o.material.uniforms?.decal?.value;
+        if(tex)resources.add(tex);
+      });
+      resources.forEach(r=>r.dispose());
+      ({car,wheels,livery,radius:wheelRadius}=model);
+      scene.add(car);
+      viewer.querySelector('.views').hidden=false;
+      queue();
+    }).catch(err=>console.warn('Using procedural car',err));
+  }
+  // [azimuth, elevation, focus x/y/z, minimum distance, width fit]
+  const views={
+    all:[-.72,.37,-.21,.45,0,7.15,11.55],
+    cockpit:[.86,.94,.04,.57,0,2.38,2.5],
+    wheel:[-.44,.25,-1.74,.36,.845,1.9,1.65],
+    rear:[2.26,.39,-.02,.45,0,7.15,11.55]
+  };
+  let shot='all';
+  const presets=viewer.querySelectorAll('[data-shot]');
+  function selectShot(key){
+    shot=key;
+    [az,el]=views[key];
+    presets.forEach(b=>b.setAttribute('aria-pressed',b.dataset.shot===key));
+    queue();
+  }
+  presets.forEach(b=>b.onclick=()=>selectShot(b.dataset.shot));
   function resize(){
     w=canvas.clientWidth;h=canvas.clientHeight;mobile=(w<=760&&h>520)||w/h<1.05;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,Math.sqrt((lowPower?1070000:2200000)/(w*h)),1.8));
@@ -227,9 +265,13 @@ function createDrive(canvas,viewer){
     v=T.MathUtils.lerp(v,Math.min(1,Math.abs(step)*32),.28);
     let [angle,tilt,dist,shift,roll,fx,fy]=compose(current);
     const ratio=w/h;
-    let cy=.548;
+    let cy=.548,fz=0;
     if(active){
-      angle=az;tilt=el;dist=Math.max(6.7,11.38/ratio);shift=roll=0;fx=-.21;fy=.45;cy=.493;
+      const [,,x,y,z,min,fit]=views[shot];
+      angle=shot==='wheel'?clamp(az,-1.2,1.2):az;
+      tilt=shot==='cockpit'?Math.max(.63,el):el;
+      dist=Math.max(min,fit/ratio);shift=roll=0;
+      fx=x;fy=y;fz=z;cy=h<520?.455:.465;
     }else if(mobile){
       const chapter=Math.round(current);
       const panel=Math.max(0,Math.min(1,Math.abs(shift)*5));
@@ -251,13 +293,13 @@ function createDrive(canvas,viewer){
     clock.value=motion;
     exposure.value=moving?.56+v*.44:0;
     backdrop.value=active?1:0;
-    wheels.forEach(wheel=>wheel.rotation.z=motion/.357);
+    wheels.forEach(wheel=>wheel.rotation.z=motion/wheelRadius);
     const wobble=moving?Math.sin(motion*2.7)*.003:0;
     car.position.y=wobble;
     const turn=moving?Math.sin(current*7.3)*.035+Math.sin(motion*.18)*.012:0;
     car.rotation.y=turn;
     car.position.z=moving?Math.sin(motion*.115)*.21:0;
-    const side=car.position.z;
+    const side=car.position.z+fz;
     camera.position.set(fx+Math.sin(angle)*Math.cos(tilt)*dist,fy+Math.sin(tilt)*dist,side+Math.cos(angle)*Math.cos(tilt)*dist);
     camera.lookAt(fx,fy+wobble*.23,side);camera.rotateZ(roll);
     walls.forEach(wall=>wall.visible=wall.position.z*camera.position.z<0||Math.abs(camera.position.z)<5.5);
@@ -278,7 +320,8 @@ function createDrive(canvas,viewer){
   viewer.addEventListener('pointermove',e=>{
     if(pointer?.id!==e.pointerId)return;
     az-=(e.clientX-pointer.x)/w*5.4;
-    el=clamp(el+(e.clientY-pointer.y)/h*3,-.03,1.49);
+    if(shot==='wheel')az=clamp(az,-1.2,1.2);
+    el=clamp(el+(e.clientY-pointer.y)/h*3,shot==='cockpit'?.63:.04,1.49);
     pointer.x=e.clientX;pointer.y=e.clientY;queue();
   });
   viewer.addEventListener('lostpointercapture',()=>pointer=null);
@@ -286,7 +329,7 @@ function createDrive(canvas,viewer){
   document.addEventListener('visibilitychange',queue);
   resize();
   return {resize,set,livery:paint,
-    inspect(on){active=on;az=-.53;el=.27;queue()},
-    rotate(d){az+=d;queue()}
+    inspect(on){active=on;selectShot('all')},
+    rotate(d){az=shot==='wheel'?clamp(az+d,-1.2,1.2):az+d;queue()}
   };
 }

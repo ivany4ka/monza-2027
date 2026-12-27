@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="assets/marks.js"></script>
   <script defer src="data.js"></script>
+  <script defer src="veloce.js"></script>
   <script defer src="app.js"></script>
   <script defer src="booking.js"></script>
 </head>
@@ -123,6 +124,12 @@
       <a class="scroll" href="#circuit"><span data-t="scroll">Листайте вниз</span><div><i></i><i></i></div></a>
       <div id="viewer" hidden>
         <button id="close-view" class="round"><svg class="icon"><use href="#cross"/></svg></button>
+        <div class="views" hidden>
+          <button data-shot="all" data-t="overview" aria-pressed="true"></button>
+          <button data-shot="cockpit" data-t="cockpit"></button>
+          <button data-shot="wheel" data-t="wheel"></button>
+          <button data-shot="rear" data-t="rear"></button>
+        </div>
         <div><div class="label" id="view-name"></div><p data-t="drag"></p></div>
       </div>
     </div>

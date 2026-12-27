@@ -6,6 +6,7 @@ const words = {
   temple:['Autodromo Nazionale Monza','Autodromo Nazionale Monza'], circuitTitle:['Трасса','Circuit'],
   length:['Длина, км','Lap, km'],laps:['Круга','Laps'],distance:['Дистанция, км','Race, km'],
   grid:['Команды / Сезон 2026','The grid / 2026 season'], inspect:['Осмотреть болид в 3D','Explore car in 3D'],
+  overview:['Обзор','Overview'], cockpit:['Кокпит','Cockpit'], wheel:['Колесо','Wheel'], rear:['Сзади','Rear'],
   drag:['Вращайте болид мышью или пальцем','Drag to rotate the car'],
   trackTime:['Время Монцы','Track time'], localTime:['Моё время','My time'],
   credit:['Независимый концепт • Монца 2027','Independent concept • Monza 2027'], sources:['Источники','Sources'], top:['Наверх','Back to top'],
