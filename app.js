@@ -225,7 +225,7 @@ function onFallback(){
   if(view)inspect(false);
   drive=null;refresh();
 }
-script('vendor/three.min.js').then(()=>script('car.js')).then(()=>script('drive.js')).then(()=>{
+script('vendor/three.min.js').then(()=>script('car.js')).then(()=>script('drive.js?v=f27-1')).then(()=>{
   drive=createDrive($('#scene'),$('#viewer'));
   $('#world').classList.add('ready');
   drive.livery(team);refresh();
